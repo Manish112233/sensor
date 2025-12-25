@@ -1,0 +1,59 @@
+const int trigPin = 8;
+const int echoPin = 7;
+const int buzzer = 9;
+const int leds[] = {10, 11, 12, 13};
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(buzzer, OUTPUT);
+  for(int i = 0; i < 4; i++) {
+    pinMode(leds[i], OUTPUT);
+  }
+}
+
+void loop() {
+  long duration;
+  float distance; 
+  
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(5);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(20); 
+  digitalWrite(trigPin, LOW);
+
+  
+  duration = pulseIn(echoPin, HIGH, 40000); 
+  distance = (duration * 0.0343) / 2;
+
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+
+  if (distance > 2 && distance < 150) { 
+    
+    
+    if (distance <= 150) digitalWrite(leds[0], HIGH); else digitalWrite(leds[0], LOW);
+    if (distance <= 100) digitalWrite(leds[1], HIGH); else digitalWrite(leds[1], LOW);
+    if (distance <= 50)  digitalWrite(leds[2], HIGH); else digitalWrite(leds[2], LOW);
+    if (distance <= 15)  digitalWrite(leds[3], HIGH); else digitalWrite(leds[3], LOW);
+
+    
+    digitalWrite(buzzer, HIGH); 
+    
+    
+    int beepDelay = map(distance, 2, 150, 30, 400); 
+    delay(40); 
+    digitalWrite(buzzer, LOW);
+    delay(beepDelay); 
+    
+  } else {
+    
+    for(int i = 0; i < 4; i++) digitalWrite(leds[i], LOW);
+    digitalWrite(buzzer, LOW);
+  }
+}
